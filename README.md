@@ -2,7 +2,11 @@
 
 Proyek akhir mata kuliah Statistika (Project Based Learning), dosen: Ferdian Bangkit Wijaya, S.Stat., M.Si.
 
-- **Kelompok:** [nama anggota]
+- **Kelompok:**
+- - Sefiya Nur Khandini (3337260109)
+- - Zahra Tussita (3337260039)
+  - Rida Inayah Rizkyah (3337260006)
+  - Azizah Adiyan (3337260016)
 - **Data:** kuesioner online (Google Forms), 24-27 November 2026; 114 respons masuk, 100 dianalisis (diambil acak, seed 123)
 - **Model:** regresi linear berganda. Y = kepuasan keseluruhan; X1 = pemenuhan kebutuhan, X2 = keunggulan dibanding aplikasi lain, X3 = manfaat yang dirasakan, X4 = kesesuaian dengan harapan
 - **Poster Instagram:** [link]
