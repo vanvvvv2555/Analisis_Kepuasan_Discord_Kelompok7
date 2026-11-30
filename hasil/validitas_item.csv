@@ -1,0 +1,6 @@
+variabel,nama,r_item_total,r_terkoreksi,r_tabel,valid,alpha_jika_dihapus
+X1,Pemenuhan kebutuhan,0.71,0.492,0.1966,True,0.7205
+X2,Keunggulan dibanding aplikasi lain,0.6641,0.4837,0.1966,True,0.721
+X3,Manfaat yang dirasakan,0.6923,0.5085,0.1966,True,0.7121
+X4,Kesesuaian dengan harapan,0.7052,0.5207,0.1966,True,0.7076
+Y,Kepuasan keseluruhan,0.7733,0.5948,0.1966,True,0.6784

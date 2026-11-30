@@ -15,13 +15,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-try:
-    import statsmodels.api as sm
-    from statsmodels.stats.diagnostic import linear_reset, het_breuschpagan, acorr_breusch_godfrey
-    from statsmodels.stats.outliers_influence import variance_inflation_factor
-except ImportError:
-    sys.exit("[ERROR] statsmodels belum terpasang. Jalankan: pip install -r requirements.txt")
-
 import config as C
 from config import angka, fmt_p
 
@@ -30,12 +23,27 @@ def rmse(aktual, prediksi):
     return float(np.sqrt(np.mean((np.asarray(aktual) - np.asarray(prediksi)) ** 2)))
 
 
+def ols(X, y):
+    """Regresi kuadrat terkecil. X sudah berisi kolom konstanta."""
+    X, y = np.asarray(X, float), np.asarray(y, float)
+    b = np.linalg.lstsq(X, y, rcond=None)[0]
+    e = y - X @ b
+    jkg = float(e @ e)
+    r2 = 1 - jkg / float(((y - y.mean()) ** 2).sum())
+    return b, e, jkg, r2
+
+
+def desain(x):
+    """Tambahkan kolom konstanta."""
+    x = np.asarray(x, float)
+    return np.column_stack([np.ones(len(x)), x])
+
+
 def latih_dan_prediksi(df, i_latih, i_uji):
-    """Latih OLS pada baris i_latih, prediksi baris i_uji."""
-    m = sm.OLS(df[C.Y_VAR].iloc[i_latih],
-               sm.add_constant(df[C.X_VAR].iloc[i_latih], has_constant="add")).fit()
-    pred = m.predict(sm.add_constant(df[C.X_VAR].iloc[i_uji], has_constant="add"))
-    return m, np.asarray(pred)
+    """Latih OLS pada baris i_latih, prediksi baris i_uji. Kembalikan (nilai pas data latih, prediksi uji)."""
+    X_latih = desain(df[C.X_VAR].iloc[i_latih])
+    b = ols(X_latih, df[C.Y_VAR].iloc[i_latih])[0]
+    return X_latih @ b, desain(df[C.X_VAR].iloc[i_uji]) @ b
 
 
 def terpenuhi(p):
@@ -52,26 +60,37 @@ def main():
     out = ["(Tulis simbol statistik F, t, p, R2, B, W dengan huruf miring di poster. Variabel berskala 1-5.)", ""]
 
     # ------------------------------------------------------------- 1. model utama
-    X = sm.add_constant(df[C.X_VAR], has_constant="add")
-    model = sm.OLS(y, X).fit()
-    robust = sm.OLS(y, X).fit(cov_type="HC3", use_t=True)       # pembanding bila asumsi bermasalah
-    ci = model.conf_int()
-    beta_baku = model.params[C.X_VAR] * df[C.X_VAR].std(ddof=1) / y.std(ddof=1)
-    vif = pd.Series({v: variance_inflation_factor(X.values, i)
-                     for i, v in enumerate(X.columns) if v != "const"})
+    kolom = ["const"] + C.X_VAR
+    X = desain(df[C.X_VAR])
+    yv = y.to_numpy(float)
+    k = X.shape[1]
+    coef, resid, jkg, r2 = ols(X, yv)
+    df1, df2 = k - 1, n - k
+    r2_adj = 1 - (1 - r2) * (n - 1) / df2
+    f_hit = (r2 / df1) / ((1 - r2) / df2)
+    f_p = stats.f.sf(f_hit, df1, df2)
+    xtx_inv = np.linalg.inv(X.T @ X)
+    se = np.sqrt(np.diag(xtx_inv) * jkg / df2)
+    t = coef / se
+    pval = 2 * stats.t.sf(np.abs(t), df2)
+    t_krit = stats.t.ppf(1 - C.ALPHA / 2, df2)
+    # galat baku robust HC3 (pembanding bila asumsi bermasalah)
+    h = np.einsum("ij,jk,ik->i", X, xtx_inv, X)
+    se_hc3 = np.sqrt(np.diag(xtx_inv @ (X.T * (resid / (1 - h)) ** 2) @ X @ xtx_inv))
+    p_hc3 = 2 * stats.t.sf(np.abs(coef / se_hc3), df2)
+    beta_baku = pd.Series(coef[1:], index=C.X_VAR) * df[C.X_VAR].std(ddof=1) / y.std(ddof=1)
+    vif = pd.Series({v: 1 / (1 - ols(desain(df[C.X_VAR].drop(columns=v)), df[v])[3]) for v in C.X_VAR})
 
-    tabel = pd.DataFrame({"variabel": model.params.index, "B": model.params.values, "SE": model.bse.values,
-                          "t": model.tvalues.values, "p": model.pvalues.values,
-                          "CI95_bawah": ci.iloc[:, 0].values, "CI95_atas": ci.iloc[:, 1].values,
-                          "SE_robust_HC3": robust.bse.values, "p_robust_HC3": robust.pvalues.values})
+    tabel = pd.DataFrame({"variabel": kolom, "B": coef, "SE": se, "t": t, "p": pval,
+                          "CI95_bawah": coef - t_krit * se, "CI95_atas": coef + t_krit * se,
+                          "SE_robust_HC3": se_hc3, "p_robust_HC3": p_hc3})
     tabel["beta_baku"] = tabel["variabel"].map(beta_baku)
     tabel["VIF"] = tabel["variabel"].map(vif)
     tabel.round(4).to_csv(C.DIR_HASIL / "tabel_regresi.csv", index=False)
 
-    df1, df2 = int(model.df_model), int(model.df_resid)
     out += [f"MODEL REGRESI (n = {n}; variabel dependen: {C.NAMA_VAR[C.Y_VAR]})",
-            f"Uji F (simultan): F({df1}, {df2}) = {angka(model.fvalue)}; p {fmt_p(model.f_pvalue)}",
-            f"R2 = {angka(model.rsquared, 3)}; R2 adj. = {angka(model.rsquared_adj, 3)}", "",
+            f"Uji F (simultan): F({df1}, {df2}) = {angka(f_hit)}; p {fmt_p(f_p)}",
+            f"R2 = {angka(r2, 3)}; R2 adj. = {angka(r2_adj, 3)}", "",
             "Uji t (parsial):"]
     t_idx = tabel.set_index("variabel")
     for v in ["const"] + C.X_VAR:
@@ -90,11 +109,19 @@ def main():
                else "kesimpulan berubah untuk " + ", ".join(beda)))
 
     # ---------------------------------------------------------- 2. lima uji asumsi
-    reset = linear_reset(model, power=3, test_type="fitted", use_f=True)
-    reset_f, reset_p = float(np.squeeze(reset.statistic)), float(np.squeeze(reset.pvalue))
-    w, p_sw = stats.shapiro(model.resid)
-    bp_lm, bp_p, _, _ = het_breuschpagan(model.resid, model.model.exog)
-    bg_lm, bg_p, _, _ = acorr_breusch_godfrey(model, nlags=1)
+    pas = yv - resid
+    # Ramsey RESET: tambahkan nilai pas pangkat 2 dan 3, lalu uji F
+    jkg_r = ols(np.column_stack([X, pas ** 2, pas ** 3]), yv)[2]
+    reset_f = ((jkg - jkg_r) / 2) / (jkg_r / (n - k - 2))
+    reset_p = float(stats.f.sf(reset_f, 2, n - k - 2))
+    w, p_sw = stats.shapiro(resid)
+    # Breusch-Pagan (versi Koenker): LM = n x R2 dari regresi residual kuadrat
+    bp_lm = n * ols(X, resid ** 2)[3]
+    bp_p = float(stats.chi2.sf(bp_lm, df1))
+    # Breusch-Godfrey lag 1: residual diregresikan pada X dan residual sebelumnya
+    lag = np.concatenate([[0.0], resid[:-1]])
+    bg_lm = n * ols(np.column_stack([X, lag]), resid)[3]
+    bg_p = float(stats.chi2.sf(bg_lm, 1))
     vif_maks = float(vif.max())
     status_vif = ("bermasalah" if vif_maks > C.VIF_BERMASALAH
                   else "waspada" if vif_maks > C.VIF_WASPADA else "aman")
@@ -108,9 +135,10 @@ def main():
             + f" -> {status_vif} (> {C.VIF_WASPADA} waspada, > {C.VIF_BERMASALAH} bermasalah)"]
 
     # ------------------------------------------------------ 3. pengamatan berpengaruh
-    infl = model.get_influence()
-    cook = np.asarray(infl.cooks_distance[0])
-    stud = np.asarray(infl.resid_studentized_external)
+    s2 = jkg / df2
+    s2_tanpa = (jkg - resid ** 2 / (1 - h)) / (df2 - 1)
+    stud = resid / np.sqrt(s2_tanpa * (1 - h))
+    cook = resid ** 2 * h / (k * s2 * (1 - h) ** 2)
     tanda = (np.abs(stud) > 3) | (cook > 4 / n)
     pd.DataFrame({"id": df["id"], "resid_studentized": stud, "cooks_d": cook})[tanda] \
         .round(4).to_csv(C.DIR_HASIL / "pengamatan_berpengaruh.csv", index=False)
@@ -121,7 +149,7 @@ def main():
     acak = rng.permutation(n)
     n_uji = max(1, int(round(C.RASIO_UJI * n)))
     i_uji, i_latih = acak[:n_uji], acak[n_uji:]
-    m_latih, pred_uji = latih_dan_prediksi(df, i_latih, i_uji)
+    pred_latih, pred_uji = latih_dan_prediksi(df, i_latih, i_uji)
     y_uji = y.iloc[i_uji].to_numpy()
     rmse_uji = rmse(y_uji, pred_uji)
     rmse_dasar = rmse(y_uji, np.full(n_uji, y.iloc[i_latih].mean()))
@@ -139,7 +167,6 @@ def main():
             f"  Catatan: data uji hanya {n_uji} orang, jadi RMSE bisa bergeser bila pembagian data diubah."]
 
     # ----------------------------------------------------------------- 5. gambar
-    pred_latih = np.asarray(m_latih.fittedvalues)
     geser = np.random.default_rng(C.SEED).uniform(-0.06, 0.06, n)      # jitter agar titik tidak menumpuk
     fig, ax = plt.subplots(figsize=(5.2, 5.2))
     ax.scatter(pred_latih, y.iloc[i_latih] + geser[i_latih], marker="o", s=26, color="#9DB2D8",

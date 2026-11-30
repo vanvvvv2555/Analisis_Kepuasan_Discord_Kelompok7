@@ -1,0 +1,6 @@
+variabel,nama,rata_rata,simpangan_baku,min,maks,median,kategori
+X1,Pemenuhan kebutuhan,3.9,0.927,1.0,5.0,4.0,Tinggi
+X2,Keunggulan dibanding aplikasi lain,4.03,0.745,2.0,5.0,4.0,Tinggi
+X3,Manfaat yang dirasakan,4.04,0.79,3.0,5.0,4.0,Tinggi
+X4,Kesesuaian dengan harapan,3.52,0.81,2.0,5.0,3.0,Tinggi
+Y,Kepuasan keseluruhan,4.05,0.903,2.0,5.0,4.0,Tinggi

@@ -12,5 +12,4 @@ Skala: ordinal 5 tingkat; skor 1 = paling rendah, 5 = paling tinggi (sesuai urut
 | X3 | Manfaat yang dirasakan | Seberapa besar manfaat Discord yang kamu rasakan dalam menunjang kegiatanmu? | Cukup Bermanfaat (3), Bermanfaat (4), Sangat Bermanfaat (5) |
 | X4 | Kesesuaian dengan harapan | Sejauh ini, bagaimana pengalamanmu memakai Discord dibanding yang kamu harapkan sebelumnya? | Dibawah Harapan (2), Sesuai Harapan (3), Diatas Harapan (4), Jauh Diatas Harapan (5) |
 
-> TODO tim: pilihan di atas hanya yang dipilih responden. Lengkapi dengan daftar pilihan lengkap dari
-> Google Form (atau lampirkan PDF cetakan form) dan pastikan kode skor di `kode/config.py` (KODE_JAWABAN) cocok.
+Catatan: tabel memuat pilihan jawaban yang muncul pada data responden.

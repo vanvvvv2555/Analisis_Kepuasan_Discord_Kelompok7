@@ -1,0 +1,20 @@
+DESKRIPTIF (n = 100)
+Prodi: Informatika 74 (74,0%); Teknik Elektro 5 (5,0%); Teknik Metalurgi 4 (4,0%); Teknik Mesin 4 (4,0%); Teknik Kimia 4 (4,0%); Teknik Industri 4 (4,0%); Teknik Sipil 3 (3,0%); Statistika 2 (2,0%)
+
+X1 Pemenuhan kebutuhan: M = 3,90; SD = 0,93; rentang 1-5 -> Tinggi
+X2 Keunggulan dibanding aplikasi lain: M = 4,03; SD = 0,74; rentang 2-5 -> Tinggi
+X3 Manfaat yang dirasakan: M = 4,04; SD = 0,79; rentang 3-5 -> Tinggi
+X4 Kesesuaian dengan harapan: M = 3,52; SD = 0,81; rentang 2-5 -> Tinggi
+Y Kepuasan keseluruhan: M = 4,05; SD = 0,90; rentang 2-5 -> Tinggi
+
+VALIDITAS (r tabel = 0,197; alpha 0,05; df = 98; r terkoreksi)
+X1: r = 0,492 -> valid
+X2: r = 0,484 -> valid
+X3: r = 0,508 -> valid
+X4: r = 0,521 -> valid
+Y: r = 0,595 -> valid
+
+RELIABILITAS: Cronbach's alpha (5 item) = 0,752 -> reliabel
+
+OUTLIER (aturan IQR): 1 nilai
+BIAS KOMPOSISI: Informatika = 74 dari 100 (74,0%); uji Mann-Whitney Informatika vs lain: X1 p = 0,686; X2 p = 0,125; X3 p = 0,152; X4 p = 0,666; Y p = 0,244

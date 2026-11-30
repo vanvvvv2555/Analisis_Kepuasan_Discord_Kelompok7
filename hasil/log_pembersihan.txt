@@ -1,0 +1,9 @@
+=== Alur pembersihan data ===
+Jawaban masuk (mentah): 114
+Periode pengumpulan data: 24 Nov 2026 14:26 sampai 27 Nov 2026 16:27
+- Jawaban tidak lengkap: dibuang 0, sisa 114
+- Kiriman ganda (isi dan cap waktu sama persis): dibuang 0, sisa 114
+- Jawaban seragam (semua skor sama): 12 responden -> dicatat saja, tetap dipakai
+- Responden valid 114 > batas 100: diambil 100 secara acak (seed = 123)
+
+Sampel akhir: n = 100 responden -> data_bersih.csv
