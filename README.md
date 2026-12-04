@@ -3,11 +3,13 @@
 Proyek Akhir *Project Based Learning*, mata kuliah Statistika (Kelompok 7, kelas D26).
 Dosen: Ferdian Bangkit Wijaya, S.Stat., M.Si.
 
-- **Anggota kelompok:** [isi nama dan NIM anggota]
-- **Poster Instagram:** [isi link postingan]
-- **Data:** survei Google Forms, 24-27 November 2026; 114 respons masuk, 100 dianalisis (diambil acak, seed = 123)
-- **Perangkat:** Python [isi versi]; pandas [isi versi]; statsmodels [isi versi]
+- **Anggota kelompok:**
+- Rida Inayah Rizkyah (3337260006)
+- Azizah Adiyan (3337260016)
+- Zahra Tussita (3337260039)
+- Sefiya Nur Khandini (3337260109)
 
+- **Data:** survei Google Forms, 24-27 November 2026; 114 respons masuk, 100 dianalisis (diambil acak, seed = 123)
 ## Ringkasan penelitian
 
 Discord banyak dipakai mahasiswa teknik untuk komunikasi dan kerja kelompok, tetapi kepuasan pemakaiannya belum banyak diukur. Penelitian ini menguji pengaruh empat faktor terhadap kepuasan mahasiswa serta mencari faktor yang paling dominan.
